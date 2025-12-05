@@ -1,63 +1,190 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Login - Internship Management System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>&#128273; Login - Internship Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
         body { height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .tab-buttons { display: flex; margin-bottom: 20px; }
+        .tab-button { flex: 1; padding: 10px; border: none; background: linear-gradient(135deg, #b0c4de 0%, #87ceeb 100%); cursor: pointer; border-radius: 25px; margin: 0 5px; color: #2f4f4f; font-weight: 600; transition: all 0.3s ease; }
+        .tab-button.active { background: linear-gradient(135deg, #1e3a8a 0%, #4682b4 100%); color: #b0c4de; }
+        .form-container { display: none; }
+        .form-container.active { display: block; }
+        .register-fields { display: none; }
+        .register-fields.active { display: block; }
+        #user-type { width: 100%; padding: 12px; font-size: 16px; height: 45px; border-radius: 8px; }
     </style>
 </head>
 <body>
     <div class="login-container">
         <div class="login-header">
-            <h1>Internship Management System</h1>
-            <p>Please login to continue</p>
+            <h1>&#127891; Internship Management System</h1>
         </div>
         
-        <form class="login-form" onsubmit="login(event)">
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
-            </div>
-            
-            <button type="submit" class="btn-login">Login</button>
-            <div id="error-message" class="error"></div>
-        </form>
-
-
+        <div class="tab-buttons">
+            <button class="tab-button active" onclick="showTab('login')">&#128273; Login</button>
+            <button class="tab-button" onclick="showTab('register')">&#128221; Register</button>
+        </div>
+        
+        <!-- Login Form -->
+        <div id="login-form" class="form-container active">
+            <form onsubmit="login(event)">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn-login">Login</button>
+            </form>
+        </div>
+        
+        <!-- Register Form -->
+        <div id="register-form" class="form-container">
+            <form onsubmit="register(event)">
+                <div class="form-group">
+                    <label for="user-type">Register as:</label>
+                    <select id="user-type" onchange="toggleRegisterFields()" required>
+                        <option value="">Select type</option>
+                        <option value="student">Student</option>
+                        <option value="mentor">Mentor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reg-username">Username</label>
+                    <input type="text" id="reg-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" required>
+                </div>
+                <div id="student-fields" class="register-fields">
+                    <div class="form-group">
+                        <label for="skills">Skills</label>
+                        <input type="text" id="skills" placeholder="e.g., Java, Python, React">
+                    </div>
+                </div>
+                <div id="mentor-fields" class="register-fields">
+                    <div class="form-group">
+                        <label for="expertise">Expertise</label>
+                        <input type="text" id="expertise" placeholder="e.g., Software Development, Data Science">
+                    </div>
+                </div>
+                <button type="submit" class="btn-login">Register</button>
+            </form>
+        </div>
+        
+        <div id="message" class="error"></div>
     </div>
 
     <script>
+        function showTab(tab) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.form-container').forEach(form => form.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-form').classList.add('active');
+            document.getElementById('message').textContent = '';
+        }
+        
+        function toggleRegisterFields() {
+            const userType = document.getElementById('user-type').value;
+            document.querySelectorAll('.register-fields').forEach(field => field.classList.remove('active'));
+            
+            if (userType) {
+                document.getElementById(userType + '-fields').classList.add('active');
+            }
+        }
+        
         async function login(event) {
             event.preventDefault();
             
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            const errorDiv = document.getElementById('error-message');
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const messageDiv = document.getElementById('message');
             
-            // Simple validation against known users
-            const validUsers = {
-                'admin': { password: 'admin@2024', role: 'ADMIN' },
-                'student': { password: 'student@123', role: 'STUDENT' },
-                'mentor': { password: 'mentor@123', role: 'MENTOR' }
-            };
-            
-            if (validUsers[username] && validUsers[username].password === password) {
-                // Store user info in localStorage
-                localStorage.setItem('currentUser', JSON.stringify({
-                    username: username,
-                    role: validUsers[username].role
-                }));
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `username=${username}&password=${password}`
+                });
                 
-                // Redirect to main application
-                window.location.href = 'dashboard.html';
-            } else {
-                errorDiv.textContent = 'Invalid username or password';
+                if (response.ok) {
+                    const user = await response.json();
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    window.location.href = 'dashboard.html';
+                } else {
+                    messageDiv.textContent = 'Invalid username or password';
+                }
+            } catch (error) {
+                messageDiv.textContent = 'Login failed. Please try again.';
+            }
+        }
+        
+        async function register(event) {
+            event.preventDefault();
+            
+            const userType = document.getElementById('user-type').value;
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const messageDiv = document.getElementById('message');
+            
+            let endpoint = `/api/register/${userType}`;
+            let body = `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`;
+            
+            if (userType === 'student') {
+                const skills = document.getElementById('skills').value;
+                body += `&skills=${encodeURIComponent(skills)}`;
+            } else if (userType === 'mentor') {
+                const expertise = document.getElementById('expertise').value;
+                body += `&expertise=${encodeURIComponent(expertise)}`;
+            }
+            
+            try {
+                console.log('Sending request to:', endpoint);
+                console.log('Request body:', body);
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+                
+                if (response.ok) {
+                    const result = await response.text();
+                    console.log('Success response:', result);
+                    messageDiv.style.color = 'green';
+                    messageDiv.textContent = 'Registration successful! Please login.';
+                    setTimeout(() => showTab('login'), 1500);
+                } else {
+                    const error = await response.text();
+                    console.log('Error response:', error);
+                    messageDiv.style.color = 'red';
+                    messageDiv.textContent = error || 'Registration failed';
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                messageDiv.style.color = 'red';
+                messageDiv.textContent = 'Registration failed. Please try again.';
             }
         }
     </script>

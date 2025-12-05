@@ -28,4 +28,19 @@ public class UserService {
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
     }
+
+    public User authenticateUser(String username, String password) {
+        User user = userRepository.findByUsername(username);
+        if (user != null && user.getPassword().equals(password)) {
+            return user;
+        }
+        return null;
+    }
+
+    public boolean hasPermission(User user, String permission) {
+        if (user.getRole().equals("ADMIN")) return true;
+        if (user.getRole().equals("MENTOR") && (permission.equals("VIEW_STUDENTS") || permission.equals("EVALUATE"))) return true;
+        if (user.getRole().equals("STUDENT") && permission.equals("SUBMIT")) return true;
+        return false;
+    }
 }

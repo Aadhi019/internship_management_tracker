@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Internship Management System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>&#128202; Dashboard - Internship Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="header">
         <div>
-            <h1>Internship Management System</h1>
-            <p>Manage Students, Mentors, and Internships</p>
+            <h1>&#127891; Internship Management System</h1>
+            <p>&#128202; Manage Students, Mentors, and Internships</p>
         </div>
         <div class="user-info">
             <span>Welcome, <strong id="current-user"></strong> (<span id="user-role"></span>)</span>
@@ -17,11 +20,14 @@
     </div>
 
     <div class="nav">
-        <button onclick="showSection('dashboard')" class="active" id="nav-dashboard">Dashboard</button>
-        <button onclick="showSection('students')" id="nav-students">Students</button>
-        <button onclick="showSection('mentors')" id="nav-mentors">Mentors</button>
-        <button onclick="showSection('internships')" id="nav-internships">Internships</button>
-        <button onclick="showSection('users')" id="nav-users" class="admin-only">Users</button>
+        <button onclick="showSection('dashboard')" class="active" id="nav-dashboard">&#128202; Dashboard</button>
+        <button onclick="showSection('students')" id="nav-students">&#127891; Students</button>
+        <button onclick="showSection('mentors')" id="nav-mentors">&#128104;&#8205;&#127979; Mentors</button>
+        <button onclick="showSection('internships')" id="nav-internships">&#128188; Internships</button>
+        <button onclick="showSection('submissions')" id="nav-submissions">&#128196; Submissions</button>
+        <button onclick="showSection('evaluations')" id="nav-evaluations">&#11088; Evaluations</button>
+        <button onclick="showSection('reports')" id="nav-reports">&#128200; Reports</button>
+        <button onclick="showSection('users')" id="nav-users" class="admin-only">&#128100; Users</button>
     </div>
 
     <div class="container">
@@ -35,8 +41,8 @@
         <div id="students" class="section">
             <div class="card">
                 <div class="card-header">
-                    <h3>Students</h3>
-                    <button class="btn admin-only" onclick="showAddForm('student')">+ Add Student</button>
+                    <h3>&#127891; Students</h3>
+                    <button class="btn admin-only" onclick="showAddForm('student')">&#10133; Add Student</button>
                 </div>
                 <div class="card-body">
                     <div id="student-form" style="display:none;" class="admin-only">
@@ -57,8 +63,8 @@
         <div id="mentors" class="section">
             <div class="card">
                 <div class="card-header">
-                    <h3>Mentors</h3>
-                    <button class="btn admin-only" onclick="showAddForm('mentor')">+ Add Mentor</button>
+                    <h3>&#128104;&#8205;&#127979; Mentors</h3>
+                    <button class="btn admin-only" onclick="showAddForm('mentor')">&#10133; Add Mentor</button>
                 </div>
                 <div class="card-body">
                     <div id="mentor-form" style="display:none;" class="admin-only">
@@ -79,8 +85,8 @@
         <div id="internships" class="section">
             <div class="card">
                 <div class="card-header">
-                    <h3>Internships</h3>
-                    <button class="btn admin-only" onclick="showAddForm('internship')">+ Add Internship</button>
+                    <h3>&#128188; Internships</h3>
+                    <button class="btn admin-only" onclick="showAddForm('internship')">&#10133; Add Internship</button>
                 </div>
                 <div class="card-body">
                     <div id="internship-form" style="display:none;" class="admin-only">
@@ -96,11 +102,72 @@
             </div>
         </div>
 
+        <!-- Submissions -->
+        <div id="submissions" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h3>&#128196; Progress Tracking - Submissions</h3>
+                    <button class="btn student-only" onclick="showAddForm('submission')">&#10133; Add Submission</button>
+                </div>
+                <div class="card-body">
+                    <div id="submission-form" style="display:none;" class="student-only">
+                        <div class="form">
+                            <input type="text" id="submission-title" placeholder="Submission Title">
+                            <input type="text" id="submission-description" placeholder="Description">
+                            <input type="text" id="submission-fileUrl" placeholder="File URL">
+                            <button class="btn" onclick="addSubmission()">Save</button>
+                            <button class="btn btn-danger" onclick="hideForm('submission')">Cancel</button>
+                        </div>
+                    </div>
+                    <div id="submissions-table"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evaluations -->
+        <div id="evaluations" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h3>&#11088; Evaluation Module</h3>
+                    <button class="btn mentor-admin-only" onclick="showAddForm('evaluation')">&#10133; Add Evaluation</button>
+                </div>
+                <div class="card-body">
+                    <div id="evaluation-form" style="display:none;">
+                        <div class="form">
+                            <input type="number" id="evaluation-score" placeholder="Score (1-100)" min="1" max="100">
+                            <input type="text" id="evaluation-comments" placeholder="Comments">
+                            <input type="text" id="evaluation-category" placeholder="Category">
+                            <button class="btn" onclick="addEvaluation()">Save</button>
+                            <button class="btn btn-danger" onclick="hideForm('evaluation')">Cancel</button>
+                        </div>
+                    </div>
+                    <div id="evaluations-table"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports -->
+        <div id="reports" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h3>&#128200; Reporting Module</h3>
+                    <div>
+                        <button class="btn" onclick="generateReport('student')">&#127891; Student Report</button>
+                        <button class="btn" onclick="generateReport('internship')">&#128188; Internship Report</button>
+                        <button class="btn" onclick="generateReport('evaluation')">&#11088; Evaluation Report</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="reports-table"></div>
+                </div>
+            </div>
+        </div>
+
         <!-- Users -->
         <div id="users" class="section admin-only">
             <div class="card">
                 <div class="card-header">
-                    <h3>Users</h3>
+                    <h3>&#128100; User Management</h3>
                 </div>
                 <div class="card-body">
                     <div id="users-table"></div>
@@ -139,11 +206,22 @@
                 document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
             }
             
-            // Show role-specific sections
+            // Role-specific access control
             if (role === 'STUDENT') {
-                document.querySelectorAll('.mentor-section').forEach(el => el.classList.add('hidden'));
+                // Students: Only submissions and evaluations (view only)
+                document.getElementById('nav-mentors').style.display = 'none';
+                document.getElementById('nav-internships').style.display = 'none';
+                document.getElementById('nav-reports').style.display = 'none';
+                document.querySelectorAll('.mentor-admin-only').forEach(el => el.style.display = 'none');
+            } else if (role === 'MENTOR') {
+                // Mentors: Students, evaluations, reports (limited)
+                document.getElementById('nav-users').style.display = 'none';
+                document.querySelectorAll('.student-only').forEach(el => el.style.display = 'none');
+            } else if (role === 'ADMIN') {
+                // Admin: Full access, hide student-specific actions
+                document.querySelectorAll('.student-only').forEach(el => el.style.display = 'none');
             }
-            // Mentor can see all sections but cannot edit
+            // ADMIN: Full access to all sections
         }
 
         function logout() {
@@ -175,6 +253,9 @@
             else if (section === 'students') loadStudents();
             else if (section === 'mentors') loadMentors();
             else if (section === 'internships') loadInternships();
+            else if (section === 'submissions') loadSubmissions();
+            else if (section === 'evaluations') loadEvaluations();
+            else if (section === 'reports') loadReports();
             else if (section === 'users') loadUsers();
         }
 
@@ -185,6 +266,8 @@
                 apiCall(`${API_BASE}/internships`),
                 apiCall(`${API_BASE}/users`)
             ]);
+            
+            const adminCount = Array.isArray(users) ? users.filter(u => u.role === 'ADMIN').length : 0;
             
             document.getElementById('stats').innerHTML = `
                 <div class="stat-card">
@@ -200,8 +283,8 @@
                     <div>Internships</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-number">${Array.isArray(users) ? users.length : 0}</div>
-                    <div>Users</div>
+                    <div class="stat-number">${adminCount}</div>
+                    <div>Admins</div>
                 </div>
             `;
 
@@ -321,7 +404,7 @@
         }
 
         async function loadUsers() {
-            const users = await apiCall(`${API_BASE}/users`);
+            const users = await apiCall(`${API_BASE}/admin/users`);
             currentData.users = users;
             
             if (!Array.isArray(users) || users.length === 0) {
@@ -332,7 +415,7 @@
             document.getElementById('users-table').innerHTML = `
                 <table>
                     <thead>
-                        <tr><th>ID</th><th>Username</th><th>Role</th></tr>
+                        <tr><th>ID</th><th>Username</th><th>Role</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
                         ${users.map(u => `
@@ -340,6 +423,7 @@
                                 <td>${u.id}</td>
                                 <td>${u.username}</td>
                                 <td>${u.role}</td>
+                                <td><button class="btn btn-danger" onclick="deleteUser(${u.id}, '${u.username}')">Delete</button></td>
                             </tr>
                         `).join('')}
                     </tbody>
@@ -409,6 +493,157 @@
             if (confirm('Delete this internship?')) {
                 await apiCall(`${API_BASE}/internships/${id}`, 'DELETE');
                 loadInternships();
+            }
+        }
+
+        async function deleteUser(id, username) {
+            if (confirm(`Delete user "${username}"? This action cannot be undone.`)) {
+                try {
+                    const response = await fetch(`${API_BASE}/admin/users/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        loadUsers();
+                        alert('User deleted successfully');
+                    } else {
+                        alert('Failed to delete user');
+                    }
+                } catch (error) {
+                    alert('Error deleting user');
+                }
+            }
+        }
+
+        // Submissions Functions
+        async function loadSubmissions() {
+            const submissions = await apiCall(`${API_BASE}/submissions`);
+            if (!Array.isArray(submissions) || submissions.length === 0) {
+                document.getElementById('submissions-table').innerHTML = '<div class="empty">No submissions found</div>';
+                return;
+            }
+            
+            document.getElementById('submissions-table').innerHTML = `
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Title</th><th>Description</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        ${submissions.map(s => `
+                            <tr>
+                                <td>${s.id}</td>
+                                <td>${s.title}</td>
+                                <td>${s.description}</td>
+                                <td>${s.status}</td>
+                                <td>${s.submissionDate ? new Date(s.submissionDate).toLocaleDateString() : 'N/A'}</td>
+                                <td><button class="btn" onclick="updateSubmissionStatus(${s.id}, 'REVIEWED')">Mark Reviewed</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function addSubmission() {
+            const title = document.getElementById('submission-title').value;
+            const description = document.getElementById('submission-description').value;
+            const fileUrl = document.getElementById('submission-fileUrl').value;
+            
+            if (title && description) {
+                await apiCall(`${API_BASE}/submissions`, 'POST', { title, description, fileUrl });
+                hideForm('submission');
+                loadSubmissions();
+            }
+        }
+
+        async function updateSubmissionStatus(id, status) {
+            await fetch(`${API_BASE}/submissions/${id}/status?status=${status}`, { method: 'PUT' });
+            loadSubmissions();
+        }
+
+        // Evaluations Functions
+        async function loadEvaluations() {
+            const evaluations = await apiCall(`${API_BASE}/evaluations`);
+            if (!Array.isArray(evaluations) || evaluations.length === 0) {
+                document.getElementById('evaluations-table').innerHTML = '<div class="empty">No evaluations found</div>';
+                return;
+            }
+            
+            document.getElementById('evaluations-table').innerHTML = `
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Score</th><th>Comments</th><th>Category</th><th>Date</th></tr>
+                    </thead>
+                    <tbody>
+                        ${evaluations.map(e => `
+                            <tr>
+                                <td>${e.id}</td>
+                                <td>${e.score}</td>
+                                <td>${e.comments}</td>
+                                <td>${e.category}</td>
+                                <td>${e.evaluationDate ? new Date(e.evaluationDate).toLocaleDateString() : 'N/A'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function addEvaluation() {
+            const score = document.getElementById('evaluation-score').value;
+            const comments = document.getElementById('evaluation-comments').value;
+            const category = document.getElementById('evaluation-category').value;
+            
+            if (score && comments && category) {
+                await apiCall(`${API_BASE}/evaluations`, 'POST', { score: parseInt(score), comments, category });
+                hideForm('evaluation');
+                loadEvaluations();
+            }
+        }
+
+        // Reports Functions
+        async function loadReports() {
+            const reports = await apiCall(`${API_BASE}/reports`);
+            if (!Array.isArray(reports) || reports.length === 0) {
+                document.getElementById('reports-table').innerHTML = '<div class="empty">No reports found</div>';
+                return;
+            }
+            
+            document.getElementById('reports-table').innerHTML = `
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Title</th><th>Type</th><th>Generated Date</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        ${reports.map(r => `
+                            <tr>
+                                <td>${r.id}</td>
+                                <td>${r.title}</td>
+                                <td>${r.type}</td>
+                                <td>${r.generatedDate ? new Date(r.generatedDate).toLocaleDateString() : 'N/A'}</td>
+                                <td><button class="btn" onclick="viewReport(${r.id})">View</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function generateReport(type) {
+            const userId = 1; // Current user ID
+            await fetch(`${API_BASE}/reports/${type}?userId=${userId}`, { method: 'POST' });
+            loadReports();
+            alert(`${type.charAt(0).toUpperCase() + type.slice(1)} report generated successfully!`);
+        }
+
+        async function viewReport(id) {
+            try {
+                const response = await fetch(`${API_BASE}/reports/${id}`);
+                if (response.ok) {
+                    const report = await response.json();
+                    alert(`Report: ${report.title}\n\nType: ${report.type}\n\nGenerated: ${new Date(report.generatedDate).toLocaleString()}\n\nContent: ${report.content}`);
+                } else {
+                    alert('Report not found');
+                }
+            } catch (error) {
+                alert('Error loading report');
             }
         }
     </script>

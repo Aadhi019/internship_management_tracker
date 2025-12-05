@@ -1,6 +1,7 @@
 package com.internship.system.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 public class Internship {
@@ -9,6 +10,10 @@ public class Internship {
     private Long id;
     private String title;
     private String description;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private String status;
+    private String projectDetails;
 
     @ManyToOne
     private Student student;
@@ -32,6 +37,14 @@ public class Internship {
     public void setTitle(String title) { this.title = title; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+    public LocalDate getStartDate() { return startDate; }
+    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+    public LocalDate getEndDate() { return endDate; }
+    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public String getProjectDetails() { return projectDetails; }
+    public void setProjectDetails(String projectDetails) { this.projectDetails = projectDetails; }
     public Student getStudent() { return student; }
     public void setStudent(Student student) { this.student = student; }
     public Mentor getMentor() { return mentor; }
